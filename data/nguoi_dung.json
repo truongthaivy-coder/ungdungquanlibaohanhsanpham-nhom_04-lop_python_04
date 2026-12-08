@@ -1,0 +1,30 @@
+[
+  {
+    "username": "admin",
+    "password": "123",
+    "role": "admin",
+    "ho_ten": "Quản trị viên",
+    "ma_kh": ""
+  },
+  {
+    "username": "staff",
+    "password": "123",
+    "role": "staff",
+    "ho_ten": "Nhân viên bảo hành",
+    "ma_kh": ""
+  },
+  {
+    "username": "kh01",
+    "password": "123",
+    "role": "customer",
+    "ho_ten": "Nguyễn Minh Anh",
+    "ma_kh": "KH01"
+  },
+  {
+    "username": "kh02",
+    "password": "123",
+    "role": "customer",
+    "ho_ten": "Trần Hoàng Nam",
+    "ma_kh": "KH02"
+  }
+]
