@@ -1,0 +1,118 @@
+{% extends "khung_chinh.html" %}
+{% block title %}Tổng Quan — Quản Lý Bảo Hành{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  {% if current_user.role != 'customer' %}
+    <div class="stat-card"><div class="stat-label">Khách hàng</div><div class="stat-value">{{ thong_ke.tong_khach_hang }}</div></div>
+    <div class="stat-card"><div class="stat-label">Sản phẩm</div><div class="stat-value">{{ thong_ke.tong_san_pham }}</div></div>
+  {% endif %}
+  <div class="stat-card"><div class="stat-label">Phiếu bảo hành</div><div class="stat-value accent">{{ thong_ke.tong_phieu }}</div></div>
+  <div class="stat-card"><div class="stat-label">Còn bảo hành</div><div class="stat-value" style="color:#047857;">{{ thong_ke.con_bao_hanh }}</div></div>
+  <div class="stat-card"><div class="stat-label">Hết hạn</div><div class="stat-value" style="color:#b91c1c;">{{ thong_ke.het_han }}</div></div>
+  <div class="stat-card"><div class="stat-label">Đang sửa chữa</div><div class="stat-value">{{ thong_ke.dang_sua }}</div></div>
+  <div class="stat-card"><div class="stat-label">Tổng chi phí</div><div class="stat-value accent">{{ "{:,.0f}".format(thong_ke.tong_chi_phi) }}đ</div></div>
+</div>
+
+{% if current_user.role in ['admin', 'staff'] %}
+<div class="panel">
+  <div class="panel-header">
+    <h2>Xuất báo cáo & API dữ liệu</h2>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a href="{{ url_for('xuat_bao_cao_json') }}" class="btn-link">Xuất báo cáo JSON</a>
+      <a href="{{ url_for('xuat_bao_cao_csv') }}" class="btn-link btn-outline">Xuất báo cáo CSV</a>
+      <a href="{{ url_for('api_tong_quan') }}" target="_blank" class="btn-link btn-outline">API Tổng quan</a>
+      <a href="{{ url_for('api_ty_gia') }}" target="_blank" class="btn-link btn-outline">API Tỷ giá</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if current_user.role == 'admin' %}
+<div class="panel">
+  <div class="panel-header">
+    <h2>Quản lý tài khoản & phân quyền</h2>
+  </div>
+
+  <form action="{{ url_for('them_tai_khoan') }}" method="post" class="form-bar">
+    <input type="text" name="username" placeholder="Tên đăng nhập" style="width:135px;" required />
+    <input type="text" name="password" placeholder="Mật khẩu" style="width:120px;" required />
+    <input type="text" name="ho_ten" placeholder="Họ tên hiển thị" style="width:165px;" required />
+    <select name="role">
+      <option value="customer">customer</option>
+      <option value="staff">staff</option>
+      <option value="admin">admin</option>
+    </select>
+    <select name="ma_kh">
+      <option value="">-- Gắn mã KH --</option>
+      {% for kh in khach_hang %}
+        <option value="{{ kh.ma_kh }}">{{ kh.ma_kh }} - {{ kh.ho_ten }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Tạo tài khoản</button>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Username</th><th>Họ tên</th><th>Vai trò, Mã KH & Mật khẩu</th><th>Xóa</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><strong>{{ u.username }}</strong></td>
+          <td>{{ u.ho_ten }}</td>
+          <td>
+            <form action="{{ url_for('sua_tai_khoan') }}" method="post" class="row-form">
+              <input type="hidden" name="username" value="{{ u.username }}" />
+              <select name="role">
+                <option value="customer" {% if u.role == 'customer' %}selected{% endif %}>customer</option>
+                <option value="staff" {% if u.role == 'staff' %}selected{% endif %}>staff</option>
+                <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+              </select>
+              <input type="text" name="ma_kh" value="{{ u.ma_kh }}" placeholder="Mã KH" style="width:80px;" />
+              <input type="password" name="password" placeholder="Mật khẩu mới" style="width:140px;" />
+              <button type="submit" class="btn-warn">Lưu</button>
+            </form>
+          </td>
+          <td>
+            <form action="{{ url_for('xoa_tai_khoan', username=u.username) }}" method="post" class="row-form" data-confirm="Xóa tài khoản {{ u.username }}?">
+              <button type="submit" class="btn-danger" {% if u.username == 'admin' %}disabled{% endif %}>Xóa</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Phiếu bảo hành gần đây</h2>
+    <a href="{{ url_for('ds_bao_hanh') }}" class="btn-link btn-outline">Xem tất cả</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã PBH</th><th>Mã KH</th><th>Mã SP</th><th>Ngày mua</th><th>Ngày hết hạn</th><th>Trạng thái</th></tr></thead>
+      <tbody>
+        {% for p in phieu_bao_hanh[:5] %}
+        <tr>
+          <td><strong>{{ p.ma_pbh }}</strong></td>
+          <td>{{ p.ma_kh }}</td>
+          <td>{{ p.ma_sp }}</td>
+          <td>{{ p.ngay_mua }}</td>
+          <td>{{ p.ngay_het_han }}</td>
+          <td>
+            <span class="status-pill {{ 'status-ok' if p.trang_thai == 'Còn bảo hành' else 'status-exp' }}">
+              {{ p.trang_thai }}
+            </span>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-note">Chưa có phiếu bảo hành nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
