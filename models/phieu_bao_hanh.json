@@ -1,0 +1,18 @@
+[
+  {
+    "ma_pbh": "PBH01",
+    "ma_kh": "KH01",
+    "ma_sp": "SP01",
+    "ngay_mua": "2025-05-01",
+    "ngay_het_han": "2027-05-01",
+    "trang_thai": "Còn bảo hành"
+  },
+  {
+    "ma_pbh": "PBH02",
+    "ma_kh": "KH02",
+    "ma_sp": "SP02",
+    "ngay_mua": "2022-01-10",
+    "ngay_het_han": "2025-01-10",
+    "trang_thai": "Hết hạn"
+  }
+]
