@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Quản Lý Bảo Hành Sản Phẩm{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>Quản Lý Bảo Hành Sản Phẩm</h1>
+      </div>
+      <div class="user-box">
+        <span><strong>{{ current_user.ho_ten }}</strong></span>
+        <span class="role-tag">{{ current_user.role.upper() }}</span>
+        <form action="{{ url_for('dang_xuat') }}" method="post" style="display:inline; margin:0;">
+          <button type="submit" class="btn-outline btn-pill">Đăng xuất</button>
+        </form>
+      </div>
+    </header>
+
+    <nav class="navbar">
+      <a href="{{ url_for('bang_dieu_khien') }}" class="nav-item {{ 'active' if active_page == 'tong_quan' else '' }}">Tổng quan</a>
+      {% if current_user.role in ['admin', 'staff'] %}
+        <a href="{{ url_for('ds_khach_hang') }}" class="nav-item {{ 'active' if active_page == 'khach_hang' else '' }}">Khách hàng</a>
+        <a href="{{ url_for('ds_san_pham') }}" class="nav-item {{ 'active' if active_page == 'san_pham' else '' }}">Sản phẩm</a>
+      {% endif %}
+      <a href="{{ url_for('ds_bao_hanh') }}" class="nav-item {{ 'active' if active_page == 'bao_hanh' else '' }}">Phiếu bảo hành</a>
+      {% if current_user.role in ['admin', 'staff'] %}
+        <a href="{{ url_for('ds_ky_thuat_vien') }}" class="nav-item {{ 'active' if active_page == 'ky_thuat_vien' else '' }}">Kỹ thuật viên</a>
+      {% endif %}
+      <a href="{{ url_for('ds_sua_chua') }}" class="nav-item {{ 'active' if active_page == 'sua_chua' else '' }}">Sửa chữa</a>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert alert-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
