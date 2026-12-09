@@ -1,0 +1,14 @@
+[
+  {
+    "ma_kh": "KH01",
+    "ho_ten": "Nguyễn Minh Anh",
+    "sdt": "0901234567",
+    "email": "anh@example.com"
+  },
+  {
+    "ma_kh": "KH02",
+    "ho_ten": "Trần Hoàng Nam",
+    "sdt": "0912345678",
+    "email": "nam@example.com"
+  }
+]
