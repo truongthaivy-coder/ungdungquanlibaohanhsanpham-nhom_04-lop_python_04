@@ -19,7 +19,7 @@
 
     <div class="tab-switch">
       <a href="{{ url_for('dang_nhap') }}" class="tab-link {{ 'active' if active_tab == 'login' else '' }}">Đăng nhập</a>
-      <a href="{{ url_for('dang_ky') }}" class="tab-link {{ 'active' if active_tab == 'register' else '' }}">Đăng ký khách hàng</a>
+      <a href="{{ url_for('dang_ky') }}" class="tab-link {{ 'active' if active_tab == 'register' else '' }}">Đăng ký</a>
     </div>
 
     <div class="auth-body">
@@ -35,7 +35,7 @@
       <form action="{{ url_for('dang_nhap') }}" method="post">
         <div class="field">
           <label>Tên đăng nhập</label>
-          <input type="text" name="username" placeholder="Nhập username (vd: admin, staff, kh01)" required autofocus />
+          <input type="text" name="username" placeholder="Nhập username" required autofocus />
         </div>
         <div class="field">
           <label>Mật khẩu</label>
