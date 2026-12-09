@@ -1,0 +1,71 @@
+{% extends "khung_chinh.html" %}
+{% block title %}Phiếu Bảo Hành — Quản Lý Bảo Hành{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2>Quản lý phiếu bảo hành & thời hạn</h2>
+  </div>
+
+  <form action="{{ url_for('them_phieu_bao_hanh') }}" method="post" class="form-bar">
+    {% if current_user.role != 'customer' %}
+      <input type="text" name="ma_pbh" placeholder="Mã PBH (tự tạo nếu trống)" style="width:170px;" />
+      <select name="ma_kh" required>
+        <option value="">-- Chọn khách hàng --</option>
+        {% for kh in khach_hang %}
+          <option value="{{ kh.ma_kh }}">{{ kh.ma_kh }} - {{ kh.ho_ten }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+    <select name="ma_sp" required>
+      <option value="">-- Chọn sản phẩm --</option>
+      {% for sp in san_pham %}
+        <option value="{{ sp.ma_sp }}">{{ sp.ma_sp }} - {{ sp.ten_sp }} ({{ sp.bao_hanh_thang }} tháng)</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="ngay_mua" required />
+    <button type="submit">{{ 'Kích hoạt phiếu BH' if current_user.role == 'customer' else 'Tạo phiếu BH' }}</button>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mã PBH</th>
+          <th>Khách hàng</th>
+          <th>Sản phẩm</th>
+          <th>Ngày mua</th>
+          <th>Ngày hết hạn</th>
+          <th>Trạng thái</th>
+          {% if current_user.role == 'admin' %}<th>Xóa</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in phieu_bao_hanh %}
+        <tr>
+          <td><strong>{{ p.ma_pbh }}</strong></td>
+          <td>{{ p.ma_kh }}</td>
+          <td>{{ p.ma_sp }}</td>
+          <td>{{ p.ngay_mua }}</td>
+          <td>{{ p.ngay_het_han }}</td>
+          <td>
+            <span class="status-pill {{ 'status-ok' if p.trang_thai == 'Còn bảo hành' else 'status-exp' }}">
+              {{ p.trang_thai }}
+            </span>
+          </td>
+          {% if current_user.role == 'admin' %}
+          <td>
+            <form action="{{ url_for('xoa_phieu_bao_hanh', ma_pbh=p.ma_pbh) }}" method="post" class="row-form" data-confirm="Xóa phiếu bảo hành {{ p.ma_pbh }}?">
+              <button type="submit" class="btn-danger">Xóa</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-note">Chưa có phiếu bảo hành nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

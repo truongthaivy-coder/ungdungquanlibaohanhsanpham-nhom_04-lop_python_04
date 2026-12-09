@@ -1,0 +1,84 @@
+{% extends "khung_chinh.html" %}
+{% block title %}Sửa Chữa — Quản Lý Bảo Hành{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2>{{ 'Gửi yêu cầu & theo dõi sửa chữa' if current_user.role == 'customer' else 'Quản lý sửa chữa, tiến độ & chi phí' }}</h2>
+  </div>
+
+  <form action="{{ url_for('them_sua_chua') }}" method="post" class="form-bar">
+    {% if current_user.role != 'customer' %}
+      <input type="text" name="ma_sc" placeholder="Mã SC (tự tạo nếu trống)" style="width:165px;" />
+    {% endif %}
+    <select name="ma_pbh" required>
+      <option value="">-- Chọn phiếu bảo hành --</option>
+      {% for p in phieu_bao_hanh %}
+        <option value="{{ p.ma_pbh }}">{{ p.ma_pbh }} - {{ p.ma_sp }} ({{ p.trang_thai }})</option>
+      {% endfor %}
+    </select>
+    {% if current_user.role != 'customer' %}
+      <select name="ma_ktv" required>
+        <option value="">-- Chọn KTV --</option>
+        {% for ktv in ky_thuat_vien %}
+          <option value="{{ ktv.ma_ktv }}">{{ ktv.ma_ktv }} - {{ ktv.ho_ten }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+    <input type="text" name="mo_ta_loi" placeholder="Mô tả lỗi sản phẩm..." style="flex:1; min-width:200px;" required />
+    {% if current_user.role != 'customer' %}
+      <select name="tien_do">
+        <option value="Tiếp nhận">Tiếp nhận</option>
+        <option value="Đang sửa chữa">Đang sửa chữa</option>
+        <option value="Hoàn tất">Hoàn tất</option>
+      </select>
+      <input type="number" name="chi_phi" placeholder="Chi phí" min="0" step="1000" style="width:115px;" />
+    {% endif %}
+    <button type="submit">{{ 'Gửi yêu cầu' if current_user.role == 'customer' else 'Tạo phiếu sửa chữa' }}</button>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mã SC</th>
+          <th>Phiếu BH</th>
+          <th>KTV</th>
+          <th>Lỗi sản phẩm</th>
+          <th>Tiến độ & Chi phí</th>
+          <th>Ngày cập nhật</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sc in sua_chua %}
+        <tr>
+          <td><strong>{{ sc.ma_sc }}</strong></td>
+          <td>{{ sc.ma_pbh }}</td>
+          <td>{{ sc.ma_ktv }}</td>
+          <td>{{ sc.mo_ta_loi }}</td>
+          <td>
+            {% if current_user.role in ['admin', 'staff'] %}
+              <form action="{{ url_for('cap_nhat_sua_chua') }}" method="post" class="row-form">
+                <input type="hidden" name="ma_sc" value="{{ sc.ma_sc }}" />
+                <select name="tien_do">
+                  <option value="Tiếp nhận" {% if sc.tien_do == 'Tiếp nhận' %}selected{% endif %}>Tiếp nhận</option>
+                  <option value="Đang sửa chữa" {% if sc.tien_do == 'Đang sửa chữa' %}selected{% endif %}>Đang sửa chữa</option>
+                  <option value="Hoàn tất" {% if sc.tien_do == 'Hoàn tất' %}selected{% endif %}>Hoàn tất</option>
+                </select>
+                <input type="number" name="chi_phi" value="{{ sc.chi_phi }}" min="0" step="1000" style="width:110px;" />
+                <button type="submit" class="btn-warn">Cập nhật</button>
+              </form>
+            {% else %}
+              {{ sc.tien_do }} · <strong>{{ "{:,.0f}".format(sc.chi_phi) }}đ</strong>
+            {% endif %}
+          </td>
+          <td>{{ sc.ngay_cap_nhat }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-note">Chưa có phiếu sửa chữa nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
